@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>TTS Pronunciation Study</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: #eee;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 700px;
+      margin: 40px auto;
+      padding: 20px;
+      background: #1b1b1b;
+      border-radius: 10px;
+      border: 1px solid #333;
+    }
+    button {
+      background: #3a6ea5;
+      border: none;
+      padding: 10px 18px;
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 15px;
+      margin-top: 15px;
+    }
+    button:disabled {
+      background: #555;
+      cursor: not-allowed;
+    }
+    .hidden { display: none; }
+    label { display: block; margin-top: 15px; }
+  </style>
+</head>
+<body>
+
+<!-- --------------------------------------------
+     SCREEN 1 — CONSENT
+--------------------------------------------- -->
+<div class="container" id="start-screen">
+  <h1>TTS Pronunciation Study</h1>
+  <p>
+    You will listen to short audio samples of names spoken by text-to-speech systems.
+    Your job is to evaluate the pronunciation quality.
+  </p>
+  <p>This session lasts about <b>25–30 minutes</b>.</p>
+
+  <label>
+    <input type="checkbox" id="consentCheck"> I voluntarily agree to participate.
+  </label>
+
+  <button id="startBtn" disabled>Continue</button>
+</div>
+
+<script>
+document.getElementById("consentCheck").addEventListener("change", function () {
+  document.getElementById("startBtn").disabled = !this.checked;
+});
+document.getElementById("startBtn").addEventListener("click", () => {
+  document.getElementById("start-screen").classList.add("hidden");
+  document.getElementById("demographics-screen").classList.remove("hidden");
+});
+</script>
+
+<!-- --------------------------------------------
+     SCREEN 2 — DEMOGRAPHICS
+--------------------------------------------- -->
+<div class="container hidden" id="demographics-screen">
+  <h2>Before we begin…</h2>
+
+  <label>Age:
+    <input type="number" id="ageInput" min="10" max="100">
+  </label>
+
+  <label>Gender:
+    <select id="genderInput">
+      <option value="">Select…</option>
+      <option>Male</option>
+      <option>Female</option>
+      <option>Non-binary</option>
+      <option>Prefer not to say</option>
+    </select>
+  </label>
+
+  <label>Ethnic background:
+    <select id="ethnicityInput">
+      <option value="">Select…</option>
+      <option>African</option>
+      <option>Asian</option>
+      <option>European</option>
+      <option>South American</option>
+      <option>Oceanian</option>
+      <option>Mixed / Other</option>
+      <option>Prefer not to say</option>
+    </select>
+  </label>
+
+  <button id="demoNextBtn">Continue</button>
+</div>
+
+<script>
+document.getElementById("demoNextBtn").addEventListener("click", () => {
+  const age = document.getElementById("ageInput").value;
+  const gender = document.getElementById("genderInput").value;
+  const eth = document.getElementById("ethnicityInput").value;
+
+  if (!age || !gender || !eth) {
+    alert("Please complete all fields.");
+    return;
+  }
+
+  window.participantData = { age, gender, ethnicity: eth };
+
+  // Move to evaluation screen
+  startTest();
+});
+</script>
+
+<!-- --------------------------------------------
+     SCREEN 3 — MAIN RATING INTERFACE
+--------------------------------------------- -->
+<div class="container hidden" id="question-screen">
+  <h2>Audio Evaluation</h2>
+
+  <p id="progress-count"></p>
+
+  <p><b id="name-label"></b></p>
+
+  <audio id="audio-player" controls></audio>
+  <p id="play-count">Plays: 0/3</p>
+
+  <label>
+    Correctness:
+    <select id="accuracySelect">
+      <option value="">Select…</option>
+      <option>Correct</option>
+      <option>Incorrect</option>
+    </select>
+  </label>
+
+  <label>
+    Naturalness (1 = robotic, 5 = natural):
+    <select id="naturalnessSelect">
+      <option value="">Select…</option>
+      <option>1</option><option>2</option>
+      <option>3</option><option>4</option><option>5</option>
+    </select>
+  </label>
+
+  <label>
+    How confident are you in your judgement?  (1 = unsure, 5 = very confident):
+    <select id="confidenceSelect">
+      <option value="">Select…</option>
+      <option>1</option><option>2</option>
+      <option>3</option><option>4</option><option>5</option>
+    </select>
+  </label>
+
+  <label>Optional comment:
+    <textarea id="commentInput" placeholder="Write any notes here…"></textarea>
+  </label>
+
+  <button onclick="submitResponse()">Next</button>
+</div>
+
+<!-- --------------------------------------------
+     SCREEN 4 — END
+--------------------------------------------- -->
+<div class="container hidden" id="end-screen">
+  <h2>Thank you!</h2>
+  <p>This session is now complete.</p>
+  <p>Your responses have been automatically saved. You may now close this page.</p>
+</div>
+
+<!-- --------------------------------------------
+     LOAD SCRIPT
+--------------------------------------------- -->
+<script src="script.js"></script>
+
+</body>
+</html>
